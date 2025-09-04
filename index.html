@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My List - قائمتي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        
+        .episode-checkbox {
+            transition: all 0.2s ease;
+        }
+        
+        .episode-checkbox:checked {
+            background-color: #1e293b;
+            border-color: #1e293b;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-slate-800 text-white shadow-lg">
+        <div class="container mx-auto px-4 sm:px-6 py-4">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center">My List 📺</h1>
+            <p class="text-center text-slate-300 mt-2 text-sm sm:text-base">تتبع مسلسلاتك وأنميك المفضل</p>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
+        <!-- Add New Series Button -->
+        <div class="mb-6 sm:mb-8">
+            <button onclick="toggleAddForm()" id="addFormToggle" 
+                    class="w-full bg-slate-800 text-white py-3 px-4 rounded-xl hover:bg-slate-700 transition-colors font-medium text-base sm:text-lg flex items-center justify-center">
+                <span class="ml-2">➕</span>
+                إضافة عمل جديد
+            </button>
+        </div>
+
+        <!-- Add New Series Form -->
+        <div id="addSeriesFormContainer" class="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-6 sm:mb-8 border border-slate-200 hidden">
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <h2 class="text-xl sm:text-2xl font-semibold text-slate-800 flex items-center">
+                    <span class="ml-2">➕</span>
+                    إضافة عمل جديد
+                </h2>
+                <button onclick="toggleAddForm()" class="text-slate-500 hover:text-slate-700 transition-colors text-2xl">
+                    ✕
+                </button>
+            </div>
+            
+            <form id="addSeriesForm" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2 text-sm sm:text-base">اسم المسلسل/الأنمي</label>
+                    <input type="text" id="seriesName" required 
+                           class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent transition-all text-sm sm:text-base">
+                </div>
+                
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2 text-sm sm:text-base">نوع العمل</label>
+                    <select id="seriesType" required 
+                            class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent transition-all text-sm sm:text-base">
+                        <option value="">اختر النوع</option>
+                        <option value="مسلسل">مسلسل</option>
+                        <option value="أنمي">أنمي</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2 text-sm sm:text-base">الصورة</label>
+                    <div class="space-y-3">
+                        <div class="flex gap-2">
+                            <button type="button" onclick="toggleImageMethod('url')" id="urlBtn" 
+                                    class="px-3 sm:px-4 py-2 bg-slate-800 text-white rounded-lg text-xs sm:text-sm font-medium flex-1 sm:flex-none">
+                                رابط
+                            </button>
+                            <button type="button" onclick="toggleImageMethod('file')" id="fileBtn"
+                                    class="px-3 sm:px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs sm:text-sm font-medium flex-1 sm:flex-none">
+                                ملف
+                            </button>
+                        </div>
+                        
+                        <div id="urlInput" class="block">
+                            <input type="url" id="seriesImage" 
+                                   placeholder="https://example.com/image.jpg"
+                                   class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent transition-all text-sm sm:text-base">
+                        </div>
+                        
+                        <div id="fileInput" class="hidden">
+                            <input type="file" id="seriesImageFile" accept="image/*"
+                                   class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent transition-all text-sm sm:text-base file:mr-2 sm:file:mr-4 file:py-1 sm:file:py-2 file:px-2 sm:file:px-4 file:rounded-lg file:border-0 file:text-xs sm:file:text-sm file:font-medium file:bg-slate-800 file:text-white hover:file:bg-slate-700">
+                        </div>
+                        
+                        <div id="imagePreview" class="hidden">
+                            <img id="previewImg" class="w-16 h-20 sm:w-20 sm:h-28 object-cover rounded-lg border border-slate-300" alt="معاينة الصورة">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2 text-sm sm:text-base">عدد الحلقات</label>
+                    <input type="number" id="episodeCount" required min="1" max="1000"
+                           class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent transition-all text-sm sm:text-base">
+                </div>
+                
+                <div class="lg:col-span-2">
+                    <button type="submit" 
+                            class="w-full bg-slate-800 text-white py-3 px-4 sm:px-6 rounded-lg hover:bg-slate-700 transition-colors font-medium text-base sm:text-lg">
+                        إضافة إلى القائمة
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Series List -->
+        <div id="seriesList" class="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Series cards will be added here dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-12 sm:py-16 px-4">
+            <div class="text-4xl sm:text-6xl mb-4">📺</div>
+            <h3 class="text-lg sm:text-xl font-semibold text-slate-600 mb-2">لا توجد مسلسلات في قائمتك بعد</h3>
+            <p class="text-slate-500 text-sm sm:text-base">ابدأ بإضافة أول مسلسل أو أنمي لك!</p>
+        </div>
+    </div>
+
+    <script>
+        let seriesData = JSON.parse(localStorage.getItem('mySeriesList')) || [];
+
+        function saveToStorage() {
+            localStorage.setItem('mySeriesList', JSON.stringify(seriesData));
+        }
+
+        function generateEpisodesList(totalEpisodes, watchedEpisodes = [], seriesIndex) {
+            let episodesHTML = '';
+            for (let i = 1; i <= totalEpisodes; i++) {
+                const isWatched = watchedEpisodes.includes(i);
+                episodesHTML += `
+                    <label class="flex items-center space-x-2 space-x-reverse p-2 hover:bg-slate-50 rounded cursor-pointer">
+                        <input type="checkbox" ${isWatched ? 'checked' : ''} 
+                               class="episode-checkbox w-4 h-4 text-slate-800 border-slate-300 rounded focus:ring-slate-800"
+                               onchange="toggleEpisode(${seriesIndex}, ${i})">
+                        <span class="text-slate-700 text-sm sm:text-base">الحلقة ${i}</span>
+                    </label>
+                `;
+            }
+            return episodesHTML;
+        }
+
+        function toggleEpisode(seriesIndex, episodeNumber) {
+            const series = seriesData[seriesIndex];
+            if (!series.watchedEpisodes) {
+                series.watchedEpisodes = [];
+            }
+            
+            const episodeIndex = series.watchedEpisodes.indexOf(episodeNumber);
+            if (episodeIndex > -1) {
+                series.watchedEpisodes.splice(episodeIndex, 1);
+            } else {
+                series.watchedEpisodes.push(episodeNumber);
+            }
+            
+            saveToStorage();
+            updateProgress(seriesIndex);
+        }
+
+        function updateProgress(seriesIndex) {
+            const series = seriesData[seriesIndex];
+            const watchedCount = series.watchedEpisodes ? series.watchedEpisodes.length : 0;
+            const totalCount = series.episodes;
+            const percentage = Math.round((watchedCount / totalCount) * 100);
+            
+            const progressBar = document.querySelector(`#progress-${seriesIndex}`);
+            const progressText = document.querySelector(`#progress-text-${seriesIndex}`);
+            
+            if (progressBar && progressText) {
+                progressBar.style.width = `${percentage}%`;
+                progressText.textContent = `${watchedCount}/${totalCount} حلقة`;
+            }
+        }
+
+        function toggleEpisodesList(seriesIndex) {
+            const episodesList = document.getElementById(`episodes-list-${seriesIndex}`);
+            const toggleIcon = document.getElementById(`episodes-toggle-${seriesIndex}`);
+            
+            if (episodesList && toggleIcon) {
+                if (episodesList.classList.contains('hidden')) {
+                    episodesList.classList.remove('hidden');
+                    toggleIcon.textContent = '▲';
+                } else {
+                    episodesList.classList.add('hidden');
+                    toggleIcon.textContent = '▼';
+                }
+            }
+        }
+
+        function deleteSeries(index) {
+            if (confirm('هل أنت متأكد من حذف هذا العمل؟')) {
+                // Find the card element and add fade out animation
+                const cards = document.querySelectorAll('#seriesList > div');
+                const cardToDelete = cards[index];
+                
+                if (cardToDelete) {
+                    // Add fade out animation
+                    cardToDelete.style.transition = 'all 0.5s ease';
+                    cardToDelete.style.transform = 'translateX(100%)';
+                    cardToDelete.style.opacity = '0';
+                    
+                    // Wait for animation to complete then remove from data and re-render
+                    setTimeout(() => {
+                        seriesData.splice(index, 1);
+                        saveToStorage();
+                        renderSeriesList();
+                    }, 500);
+                } else {
+                    // Fallback if card not found
+                    seriesData.splice(index, 1);
+                    saveToStorage();
+                    renderSeriesList();
+                }
+            }
+        }
+
+        function renderSeriesList() {
+            const seriesListContainer = document.getElementById('seriesList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (seriesData.length === 0) {
+                seriesListContainer.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            seriesListContainer.innerHTML = seriesData.map((series, index) => {
+                const watchedCount = series.watchedEpisodes ? series.watchedEpisodes.length : 0;
+                const percentage = Math.round((watchedCount / series.episodes) * 100);
+                
+                return `
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200 fade-in">
+                        <div class="flex flex-col sm:flex-row">
+                            <div class="w-full h-48 sm:w-32 sm:h-48 bg-slate-200 flex-shrink-0">
+                                ${series.image ? 
+                                    `<img src="${series.image}" alt="${series.name}" 
+                                          class="w-full h-full object-cover"
+                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                     <div class="w-full h-full bg-slate-200 flex items-center justify-center text-3xl sm:text-4xl" style="display:none;">
+                                         ${series.type === 'أنمي' ? '🎌' : '📺'}
+                                     </div>` :
+                                    `<div class="w-full h-full bg-slate-200 flex items-center justify-center text-3xl sm:text-4xl">
+                                         ${series.type === 'أنمي' ? '🎌' : '📺'}
+                                     </div>`
+                                }
+                            </div>
+                            
+                            <div class="flex-1 p-4 sm:p-6">
+                                <div class="flex justify-between items-start mb-3 sm:mb-4">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-lg sm:text-xl font-semibold text-slate-800 mb-1 truncate">${series.name}</h3>
+                                        <span class="inline-block bg-slate-100 text-slate-700 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium">
+                                            ${series.type}
+                                        </span>
+                                    </div>
+                                    <button type="button" class="text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors p-2 ml-2 flex-shrink-0 rounded-lg text-lg" onclick="deleteSeries(${index})">
+                                        🗑️
+                                    </button>
+                                </div>
+                                
+                                <div class="mb-3 sm:mb-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-xs sm:text-sm font-medium text-slate-700">التقدم</span>
+                                        <span id="progress-text-${index}" class="text-xs sm:text-sm text-slate-600">${watchedCount}/${series.episodes} حلقة</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-2">
+                                        <div id="progress-${index}" class="bg-slate-800 h-2 rounded-full transition-all duration-300" 
+                                             style="width: ${percentage}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <button type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors font-medium text-sm flex items-center justify-center" onclick="searchOnGoogle('${series.name.replace(/'/g, "\\'")}')">
+                                        <span class="ml-2">🔍</span>
+                                        البحث في Google
+                                    </button>
+                                </div>
+                                
+                                <div>
+                                    <button type="button" class="cursor-pointer text-slate-700 font-medium hover:text-slate-800 transition-colors w-full text-right text-sm sm:text-base" onclick="toggleEpisodesList(${index})">
+                                        <span id="episodes-toggle-${index}">▼</span> قائمة الحلقات (${series.episodes} حلقة)
+                                    </button>
+                                    <div id="episodes-list-${index}" class="episodes-list mt-3 max-h-32 sm:max-h-40 overflow-y-auto custom-scrollbar border border-slate-200 rounded-lg hidden" data-index="${index}">
+                                        ${generateEpisodesList(series.episodes, series.watchedEpisodes || [], index)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+        }
+
+        document.getElementById('addSeriesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('seriesName').value.trim();
+            const type = document.getElementById('seriesType').value;
+            const episodes = parseInt(document.getElementById('episodeCount').value);
+            
+            if (!name || !type || !episodes) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // Get image data
+            let imageData = '';
+            const urlInput = document.getElementById('seriesImage').value.trim();
+            const fileInput = document.getElementById('seriesImageFile').files[0];
+            
+            if (urlInput) {
+                imageData = urlInput;
+                addSeriesToList(name, type, episodes, imageData);
+            } else if (fileInput) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imageData = e.target.result;
+                    addSeriesToList(name, type, episodes, imageData);
+                };
+                reader.readAsDataURL(fileInput);
+            } else {
+                addSeriesToList(name, type, episodes, '');
+            }
+        });
+
+        function addSeriesToList(name, type, episodes, image) {
+            const newSeries = {
+                name: name,
+                type: type,
+                image: image,
+                episodes: episodes,
+                watchedEpisodes: []
+            };
+            
+            seriesData.push(newSeries);
+            saveToStorage();
+            renderSeriesList();
+            
+            // Show success message
+            const button = document.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            button.textContent = 'تم الإضافة بنجاح! ✅';
+            button.classList.add('bg-green-600');
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('bg-green-600');
+                // Close form and show toggle button
+                toggleAddForm();
+            }, 1500);
+        }
+
+        function toggleImageMethod(method) {
+            const urlBtn = document.getElementById('urlBtn');
+            const fileBtn = document.getElementById('fileBtn');
+            const urlInput = document.getElementById('urlInput');
+            const fileInput = document.getElementById('fileInput');
+            const imagePreview = document.getElementById('imagePreview');
+            
+            if (method === 'url') {
+                urlBtn.className = 'px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium';
+                fileBtn.className = 'px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-medium';
+                urlInput.classList.remove('hidden');
+                fileInput.classList.add('hidden');
+                imagePreview.classList.add('hidden');
+                document.getElementById('seriesImageFile').value = '';
+            } else {
+                fileBtn.className = 'px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium';
+                urlBtn.className = 'px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-medium';
+                fileInput.classList.remove('hidden');
+                urlInput.classList.add('hidden');
+                document.getElementById('seriesImage').value = '';
+            }
+        }
+
+        function handleFileUpload(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewImg = document.getElementById('previewImg');
+                    const imagePreview = document.getElementById('imagePreview');
+                    previewImg.src = e.target.result;
+                    imagePreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+                return reader;
+            }
+        }
+
+        // File input change handler
+        document.getElementById('seriesImageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            handleFileUpload(file);
+        });
+
+        function toggleAddForm() {
+            const formContainer = document.getElementById('addSeriesFormContainer');
+            const toggleButton = document.getElementById('addFormToggle');
+            
+            if (formContainer.classList.contains('hidden')) {
+                formContainer.classList.remove('hidden');
+                formContainer.classList.add('fade-in');
+                toggleButton.style.display = 'none';
+            } else {
+                formContainer.classList.add('hidden');
+                toggleButton.style.display = 'flex';
+                // Reset form when closing
+                document.getElementById('addSeriesForm').reset();
+                document.getElementById('imagePreview').classList.add('hidden');
+                toggleImageMethod('url');
+            }
+        }
+
+        function searchOnGoogle(seriesName) {
+            const searchQuery = encodeURIComponent(seriesName);
+            const googleUrl = `https://www.google.com/search?q=${searchQuery}`;
+            window.open(googleUrl, '_blank');
+        }
+
+        // Initialize the page
+        renderSeriesList();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979e1eea53e37889',t:'MTc1Njk5NTU1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
