@@ -42,18 +42,479 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
     <!-- Header -->
-    <header class="bg-slate-800 text-white shadow-lg">
+    <header class="bg-slate-800 text-white shadow-lg relative">
         <div class="container mx-auto px-4 sm:px-6 py-4">
+            <!-- Menu Button -->
+            <button onclick="toggleSidebar()" class="absolute top-4 right-4 sm:right-6 text-white hover:bg-slate-700 p-2 rounded-lg transition-colors z-50">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            
             <h1 class="text-2xl sm:text-3xl font-bold text-center">My List 📺</h1>
             <p class="text-center text-slate-300 mt-2 text-sm sm:text-base">تتبع مسلسلاتك وأنميك المفضل</p>
         </div>
     </header>
 
-    <div class="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
+    <!-- Sidebar Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 overflow-y-auto">
+        <div class="p-6">
+            <!-- Close Button -->
+            <button onclick="toggleSidebar()" class="absolute top-4 left-4 text-slate-500 hover:text-slate-700 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <!-- User Profile Section -->
+            <div class="mb-8 pt-8">
+                <div id="userProfileSection" class="text-center">
+                    <div class="w-20 h-20 bg-slate-200 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl">
+                        👤
+                    </div>
+                    <div id="guestView">
+                        <p class="text-slate-600 mb-4">مرحباً بك في My List</p>
+                        <div class="space-y-2">
+                            <button onclick="showLoginForm()" class="w-full bg-slate-800 text-white py-2 px-4 rounded-lg hover:bg-slate-700 transition-colors">
+                                تسجيل الدخول
+                            </button>
+                            <button onclick="showRegisterForm()" class="w-full border border-slate-300 text-slate-700 py-2 px-4 rounded-lg hover:bg-slate-50 transition-colors">
+                                إنشاء حساب جديد
+                            </button>
+                        </div>
+                    </div>
+                    <div id="userView" class="hidden">
+                        <h3 id="userName" class="font-semibold text-slate-800 mb-2">اسم المستخدم</h3>
+                        <button onclick="logout()" class="text-red-600 hover:text-red-700 text-sm">
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="space-y-2 mb-8">
+                <a href="#" onclick="goToHome()" class="flex items-center p-3 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="ml-3">🏠</span>
+                    الصفحة الرئيسية
+                </a>
+                <button onclick="showCommunityPage()" class="w-full flex items-center p-3 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors text-right">
+                    <span class="ml-3">👥</span>
+                    قوائم المجتمع والتوصيات
+                </button>
+                <button onclick="showMyAccount()" class="w-full flex items-center p-3 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors text-right">
+                    <span class="ml-3">⚙️</span>
+                    إعدادات الحساب
+                </button>
+            </nav>
+
+            <!-- Contact Section -->
+            <div class="border-t border-slate-200 pt-6">
+                <h4 class="font-semibold text-slate-800 mb-4 text-center">تواصل معنا</h4>
+                <div class="space-y-3">
+                    <a href="mailto:abd.algarni1440@gmail.com" class="flex items-center p-2 text-slate-600 hover:text-slate-800 transition-colors">
+                        <span class="ml-3">📧</span>
+                        <span class="text-sm">abd.algarni1440@gmail.com</span>
+                    </a>
+                    <a href="tel:+966538657314" class="flex items-center p-2 text-slate-600 hover:text-slate-800 transition-colors">
+                        <span class="ml-3">📱</span>
+                        <span class="text-sm">0538657314</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-slate-800">تسجيل الدخول</h3>
+                <button onclick="closeModals()" class="text-slate-500 hover:text-slate-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">كلمة المرور</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required class="w-full px-4 py-3 pr-12 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                        <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700">
+                            <svg id="loginPasswordIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-slate-800 text-white py-3 px-4 rounded-lg hover:bg-slate-700 transition-colors font-medium">
+                    تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Email Verification Modal -->
+    <div id="verificationModal" class="fixed inset-0 bg-black bg-opacity-50 z-60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-slate-800">التحقق من البريد الإلكتروني</h3>
+                <button onclick="closeModals()" class="text-slate-500 hover:text-slate-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="text-center mb-6">
+                <div class="text-4xl mb-4">📧</div>
+                <p class="text-slate-700 mb-2">تم إرسال كود التحقق إلى:</p>
+                <p id="verificationEmail" class="font-semibold text-slate-800 mb-4"></p>
+                <p class="text-sm text-slate-600">أدخل الكود المكون من 6 أرقام</p>
+            </div>
+            
+            <form id="verificationForm" class="space-y-4">
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">كود التحقق</label>
+                    <input type="text" id="verificationCode" required maxlength="6" pattern="[0-9]{6}" 
+                           placeholder="123456" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent text-center text-lg font-mono tracking-widest">
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-slate-800 text-white py-3 px-4 rounded-lg hover:bg-slate-700 transition-colors font-medium">
+                        تأكيد الكود
+                    </button>
+                    <button type="button" onclick="resendVerificationCode()" class="flex-1 border border-slate-300 text-slate-700 py-3 px-4 rounded-lg hover:bg-slate-50 transition-colors font-medium">
+                        إعادة الإرسال
+                    </button>
+                </div>
+                
+                <div id="verificationTimer" class="text-center text-sm text-slate-500 hidden">
+                    يمكنك طلب كود جديد خلال: <span id="timerCount">60</span> ثانية
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-50 z-60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-slate-800">إنشاء حساب جديد</h3>
+                <button onclick="closeModals()" class="text-slate-500 hover:text-slate-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="registerForm" class="space-y-4">
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">الاسم الكامل</label>
+                    <input type="text" id="registerName" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">البريد الإلكتروني</label>
+                    <input type="email" id="registerEmail" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">كلمة المرور</label>
+                    <div class="relative">
+                        <input type="password" id="registerPassword" required class="w-full px-4 py-3 pr-12 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                        <button type="button" onclick="togglePasswordVisibility('registerPassword')" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700">
+                            <svg id="registerPasswordIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-700 font-medium mb-2">صورة الملف الشخصي (اختياري)</label>
+                    <input type="file" id="registerAvatar" accept="image/*" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                </div>
+                <button type="submit" class="w-full bg-slate-800 text-white py-3 px-4 rounded-lg hover:bg-slate-700 transition-colors font-medium">
+                    إنشاء الحساب
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Account Settings Page -->
+    <div id="accountPage" class="hidden min-h-screen bg-gray-50">
+        <!-- Account Header -->
+        <header class="bg-slate-800 text-white shadow-lg">
+            <div class="container mx-auto px-4 sm:px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <button onclick="goBackToHome()" class="text-white hover:bg-slate-700 p-2 rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                    </button>
+                    <h1 class="text-2xl sm:text-3xl font-bold">⚙️ إعدادات الحساب</h1>
+                    <div class="w-10"></div>
+                </div>
+                <p class="text-center text-slate-300 mt-2 text-sm sm:text-base">إدارة معلومات حسابك الشخصي</p>
+            </div>
+        </header>
+
+        <!-- Account Main Content -->
+        <div class="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-4xl">
+            <!-- Profile Section -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-slate-200">
+                <h2 class="text-xl font-semibold text-slate-800 mb-6 flex items-center">
+                    <span class="ml-2">👤</span>
+                    الملف الشخصي
+                </h2>
+                
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- Avatar Section -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-32 h-32 bg-slate-200 rounded-full mb-4 overflow-hidden">
+                            <img id="currentAvatar" src="" alt="الصورة الشخصية" class="w-full h-full object-cover hidden">
+                            <div id="defaultAvatar" class="w-full h-full flex items-center justify-center text-4xl">👤</div>
+                        </div>
+                        <button onclick="changeAvatar()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                            تغيير الصورة
+                        </button>
+                        <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="handleAvatarChange(event)">
+                    </div>
+                    
+                    <!-- Profile Info -->
+                    <div class="flex-1 space-y-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-2">الاسم الكامل</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="profileName" class="flex-1 px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent">
+                                <button onclick="updateProfileName()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                    حفظ
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-2">البريد الإلكتروني</label>
+                            <input type="email" id="profileEmail" readonly class="w-full px-4 py-3 border border-slate-300 rounded-lg bg-slate-50 text-slate-600">
+                            <p class="text-xs text-slate-500 mt-1">لا يمكن تغيير البريد الإلكتروني</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-2">تاريخ إنشاء الحساب</label>
+                            <input type="text" id="profileCreatedAt" readonly class="w-full px-4 py-3 border border-slate-300 rounded-lg bg-slate-50 text-slate-600">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-slate-200">
+                <h2 class="text-xl font-semibold text-slate-800 mb-6 flex items-center">
+                    <span class="ml-2">📊</span>
+                    إحصائيات حسابك
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="totalSeries">0</div>
+                        <div class="text-sm text-blue-700">إجمالي الأعمال</div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-green-600" id="watchedEpisodes">0</div>
+                        <div class="text-sm text-green-700">الحلقات المشاهدة</div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-purple-600" id="completionRate">0%</div>
+                        <div class="text-sm text-purple-700">معدل الإنجاز</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-red-200">
+                <h2 class="text-xl font-semibold text-red-600 mb-6 flex items-center">
+                    <span class="ml-2">⚠️</span>
+                    المنطقة الخطيرة
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border border-red-200 rounded-lg">
+                        <div>
+                            <h3 class="font-semibold text-slate-800">مسح جميع البيانات</h3>
+                            <p class="text-sm text-slate-600">سيتم حذف جميع المسلسلات والتقدم المحفوظ</p>
+                        </div>
+                        <button onclick="clearAllData()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm">
+                            مسح البيانات
+                        </button>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border border-red-200 rounded-lg">
+                        <div>
+                            <h3 class="font-semibold text-slate-800">حذف الحساب</h3>
+                            <p class="text-sm text-slate-600">سيتم حذف الحساب وجميع البيانات نهائياً</p>
+                        </div>
+                        <button onclick="deleteAccount()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm">
+                            حذف الحساب
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Community Page -->
+    <div id="communityPage" class="hidden min-h-screen bg-gray-50">
+        <!-- Community Header -->
+        <header class="bg-slate-800 text-white shadow-lg">
+            <div class="container mx-auto px-4 sm:px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <button onclick="goBackToHome()" class="text-white hover:bg-slate-700 p-2 rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                    </button>
+                    <h1 class="text-2xl sm:text-3xl font-bold">👥 قوائم المجتمع والتوصيات</h1>
+                    <div class="w-10"></div>
+                </div>
+                <p class="text-center text-slate-300 mt-2 text-sm sm:text-base">شارك قائمتك واكتشف توصيات الآخرين</p>
+            </div>
+        </header>
+
+        <!-- Community Main Content -->
+        <div class="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
+            <!-- Share Section -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-slate-200">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4 flex items-center">
+                    <span class="ml-2">📤</span>
+                    مشاركة قائمتي الكاملة
+                </h2>
+                <p class="text-slate-600 text-sm mb-4">شارك جميع الأعمال في قائمتك مع المجتمع ليتمكن الآخرون من رؤيتها والاستفادة منها</p>
+                
+                <div id="shareForm" class="space-y-4">
+                    <div>
+                        <label for="listDescription" class="block text-slate-700 font-medium mb-2">وصف قائمتك (اختياري)</label>
+                        <textarea id="listDescription" name="listDescription" rows="3" placeholder="اكتب وصفاً مختصراً عن قائمتك والأعمال المفضلة لديك..."
+                                  class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-transparent resize-none"></textarea>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="shareMyListWithDescription()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium flex-1">
+                            📤 مشاركة قائمتي الكاملة
+                        </button>
+                        <button type="button" onclick="removeMySharedList()" class="bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium flex-1">
+                            🗑️ مسح قائمتي المشتركة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Lists -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+                <h2 class="text-xl font-semibold text-slate-800 mb-6 flex items-center">
+                    <span class="ml-2">🌟</span>
+                    قوائم المجتمع
+                </h2>
+                
+                <div id="communityLists" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="col-span-full text-center py-12 text-slate-500">
+                        <div class="text-6xl mb-4">👥</div>
+                        <h3 class="text-lg font-semibold mb-2">لا توجد قوائم مشتركة بعد</h3>
+                        <p class="text-sm">كن أول من يشارك قائمته مع المجتمع!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- List Details Modal -->
+    <div id="listDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 z-60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-slate-200">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-slate-200 rounded-full flex items-center justify-center text-lg mr-4">
+                        <span id="modalUserAvatar">👤</span>
+                    </div>
+                    <div>
+                        <h3 id="modalUserName" class="text-xl font-semibold text-slate-800">اسم المستخدم</h3>
+                        <p id="modalListStats" class="text-sm text-slate-500">إحصائيات القائمة</p>
+                    </div>
+                </div>
+                <button onclick="closeListDetailsModal()" class="text-slate-500 hover:text-slate-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+                <!-- Description -->
+                <div id="modalDescription" class="mb-6 p-4 bg-slate-50 rounded-lg hidden">
+                    <p class="text-slate-700 leading-relaxed"></p>
+                </div>
+                
+                <!-- Actions -->
+                <div class="flex gap-3 mb-6">
+                    <button id="modalLikeBtn" onclick="likeListFromModal()" class="flex items-center px-4 py-2 text-slate-600 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50">
+                        <span class="ml-2 text-lg">🤍</span>
+                        <span class="font-medium">0</span>
+                    </button>
+                    <button id="modalCopyBtn" onclick="copyListFromModal()" class="px-4 py-2 text-blue-600 hover:text-blue-700 rounded-lg hover:bg-blue-50 transition-colors font-medium">
+                        📋 نسخ القائمة
+                    </button>
+                </div>
+                
+                <!-- Series List -->
+                <div id="modalSeriesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Series will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share List Modal -->
+    <div id="shareListModal" class="fixed inset-0 bg-black bg-opacity-50 z-60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-slate-800">مشاركة القائمة</h3>
+                <button onclick="closeModals()" class="text-slate-500 hover:text-slate-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="text-center py-4">
+                <div class="text-4xl mb-4">✅</div>
+                <p class="text-slate-700 mb-2 font-semibold">تم مشاركة قائمتك الكاملة بنجاح!</p>
+                <p class="text-slate-600 text-sm mb-4">يمكن للآخرين الآن رؤية جميع الأعمال في قائمتك والاستفادة منها</p>
+                <button onclick="closeModals()" class="bg-slate-800 text-white py-2 px-6 rounded-lg hover:bg-slate-700 transition-colors">
+                    حسناً
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Page -->
+    <div id="mainPage" class="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
         <!-- Add New Series Button -->
         <div class="mb-6 sm:mb-8">
             <button onclick="toggleAddForm()" id="addFormToggle" 
@@ -153,6 +614,776 @@
 
     <script>
         let seriesData = JSON.parse(localStorage.getItem('mySeriesList')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let communityLists = JSON.parse(localStorage.getItem('communityLists')) || [];
+
+        // Sidebar Functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Modal Functions
+        function showLoginForm() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            toggleSidebar();
+        }
+
+        function showRegisterForm() {
+            document.getElementById('registerModal').classList.remove('hidden');
+            toggleSidebar();
+        }
+
+        function showCommunityPage() {
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('communityPage').classList.remove('hidden');
+            // Reload community lists from storage to ensure we have latest data
+            communityLists = JSON.parse(localStorage.getItem('communityLists')) || [];
+            // Force immediate update
+            setTimeout(() => {
+                loadCommunityLists();
+            }, 100);
+            toggleSidebar();
+        }
+
+        function goBackToHome() {
+            document.getElementById('communityPage').classList.add('hidden');
+            document.getElementById('accountPage').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+        }
+
+        function showMyAccount() {
+            if (!currentUser) {
+                showLoginForm();
+                return;
+            }
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('communityPage').classList.add('hidden');
+            document.getElementById('accountPage').classList.remove('hidden');
+            loadAccountSettings();
+            toggleSidebar();
+        }
+
+        function closeModals() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('registerModal').classList.add('hidden');
+            document.getElementById('shareListModal').classList.add('hidden');
+            document.getElementById('listDetailsModal').classList.add('hidden');
+            document.getElementById('verificationModal').classList.add('hidden');
+        }
+
+        function goToHome() {
+            document.getElementById('communityPage').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+            toggleSidebar();
+        }
+
+        // Password visibility toggle
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(inputId + 'Icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                `;
+            } else {
+                input.type = 'password';
+                icon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                `;
+            }
+        }
+
+        // Email verification system
+        let pendingUser = null;
+        let verificationTimer = null;
+        let currentVerificationCode = null;
+
+        // Authentication Functions
+        function login(email, password) {
+            // Check if user exists in localStorage
+            const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            const user = existingUsers.find(u => u.email === email);
+            
+            if (!user) {
+                alert('البريد الإلكتروني غير مسجل. يرجى إنشاء حساب جديد.');
+                return;
+            }
+            
+            // Send verification code for login
+            sendVerificationCode(email, 'login');
+        }
+
+        function register(name, email, password, avatar) {
+            // Check if email already exists
+            const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            if (existingUsers.find(u => u.email === email)) {
+                alert('البريد الإلكتروني مسجل مسبقاً. يرجى تسجيل الدخول.');
+                return;
+            }
+            
+            // Store pending user data
+            pendingUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password,
+                avatar: avatar,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Send verification code for registration
+            sendVerificationCode(email, 'register');
+        }
+
+        function sendVerificationCode(email, type) {
+            // Generate 6-digit verification code
+            currentVerificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // In a real app, this would send an actual email
+            // For demo purposes, we'll show the code in console and alert
+            console.log(`Verification code for ${email}: ${currentVerificationCode}`);
+            
+            // Show verification modal
+            document.getElementById('verificationEmail').textContent = email;
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('registerModal').classList.add('hidden');
+            document.getElementById('verificationModal').classList.remove('hidden');
+            
+            // Start countdown timer
+            startVerificationTimer();
+            
+            // Show code in alert for demo (remove in production)
+            setTimeout(() => {
+                alert(`كود التحقق (للتجربة): ${currentVerificationCode}\n\nفي التطبيق الحقيقي سيتم إرساله على البريد الإلكتروني`);
+            }, 500);
+        }
+
+        function startVerificationTimer() {
+            let timeLeft = 60;
+            const timerElement = document.getElementById('timerCount');
+            const timerContainer = document.getElementById('verificationTimer');
+            const resendButton = document.querySelector('button[onclick="resendVerificationCode()"]');
+            
+            timerContainer.classList.remove('hidden');
+            resendButton.disabled = true;
+            resendButton.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            verificationTimer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(verificationTimer);
+                    timerContainer.classList.add('hidden');
+                    resendButton.disabled = false;
+                    resendButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }, 1000);
+        }
+
+        function resendVerificationCode() {
+            if (pendingUser) {
+                sendVerificationCode(pendingUser.email, 'register');
+            }
+        }
+
+        function verifyCode(inputCode) {
+            if (inputCode === currentVerificationCode) {
+                if (pendingUser) {
+                    // Complete registration
+                    const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                    existingUsers.push(pendingUser);
+                    localStorage.setItem('registeredUsers', JSON.stringify(existingUsers));
+                    
+                    currentUser = pendingUser;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    pendingUser = null;
+                    
+                    updateUserInterface();
+                    closeModals();
+                    alert('تم إنشاء الحساب وتسجيل الدخول بنجاح!');
+                } else {
+                    // Complete login
+                    const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                    const email = document.getElementById('verificationEmail').textContent;
+                    const user = existingUsers.find(u => u.email === email);
+                    
+                    if (user) {
+                        currentUser = user;
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        updateUserInterface();
+                        closeModals();
+                        alert('تم تسجيل الدخول بنجاح!');
+                    }
+                }
+                
+                // Clear verification data
+                currentVerificationCode = null;
+                if (verificationTimer) {
+                    clearInterval(verificationTimer);
+                }
+            } else {
+                alert('كود التحقق غير صحيح. يرجى المحاولة مرة أخرى.');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserInterface();
+            toggleSidebar();
+            alert('تم تسجيل الخروج بنجاح!');
+        }
+
+        function updateUserInterface() {
+            const guestView = document.getElementById('guestView');
+            const userView = document.getElementById('userView');
+            const userName = document.getElementById('userName');
+            
+            if (currentUser) {
+                guestView.classList.add('hidden');
+                userView.classList.remove('hidden');
+                userName.textContent = currentUser.name;
+            } else {
+                guestView.classList.remove('hidden');
+                userView.classList.add('hidden');
+            }
+        }
+
+        // Community Functions
+        function shareMyListWithDescription() {
+            if (!currentUser) {
+                alert('يجب تسجيل الدخول أولاً لمشاركة قائمتك الكاملة');
+                showLoginForm();
+                return;
+            }
+            
+            if (seriesData.length === 0) {
+                alert('لا يمكن مشاركة قائمة فارغة');
+                return;
+            }
+            
+            const descriptionElement = document.getElementById('listDescription');
+            const description = descriptionElement ? descriptionElement.value.trim() : '';
+            
+            // Reload community lists to ensure we have latest data
+            communityLists = JSON.parse(localStorage.getItem('communityLists')) || [];
+            
+            // Check if user already has a shared list
+            const existingListIndex = communityLists.findIndex(list => list.userId === currentUser.id);
+            
+            const sharedList = {
+                id: existingListIndex >= 0 ? communityLists[existingListIndex].id : Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userAvatar: currentUser.avatar,
+                description: description || 'قائمتي الشخصية - مجموعة من الأعمال المفضلة لدي',
+                series: [...seriesData],
+                likes: existingListIndex >= 0 ? communityLists[existingListIndex].likes : 0,
+                likedBy: existingListIndex >= 0 ? communityLists[existingListIndex].likedBy : [],
+                createdAt: existingListIndex >= 0 ? communityLists[existingListIndex].createdAt : new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (existingListIndex >= 0) {
+                communityLists[existingListIndex] = sharedList;
+            } else {
+                communityLists.unshift(sharedList);
+            }
+            
+            localStorage.setItem('communityLists', JSON.stringify(communityLists));
+            
+            // Clear the description field
+            if (descriptionElement) {
+                descriptionElement.value = '';
+            }
+            
+            // Force reload community lists immediately
+            loadCommunityLists();
+            
+            // Show success modal
+            document.getElementById('shareListModal').classList.remove('hidden');
+        }
+
+        function removeMySharedList() {
+            if (!currentUser) {
+                alert('يجب تسجيل الدخول أولاً');
+                return;
+            }
+            
+            const existingListIndex = communityLists.findIndex(list => list.userId === currentUser.id);
+            
+            if (existingListIndex === -1) {
+                alert('لا توجد قائمة مشتركة لحذفها');
+                return;
+            }
+            
+            if (confirm('هل أنت متأكد من حذف قائمتك المشتركة؟')) {
+                communityLists.splice(existingListIndex, 1);
+                localStorage.setItem('communityLists', JSON.stringify(communityLists));
+                loadCommunityLists();
+                alert('تم حذف قائمتك المشتركة بنجاح');
+            }
+        }
+
+        let currentViewingList = null;
+
+        function loadCommunityLists() {
+            const container = document.getElementById('communityLists');
+            
+            if (communityLists.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-500">
+                        <div class="text-6xl mb-4">👥</div>
+                        <h3 class="text-lg font-semibold mb-2">لا توجد قوائم مشتركة بعد</h3>
+                        <p class="text-sm">كن أول من يشارك قائمته مع المجتمع!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = communityLists.map(list => {
+                const totalWatchedEpisodes = list.series.reduce((total, series) => 
+                    total + (series.watchedEpisodes ? series.watchedEpisodes.length : 0), 0);
+                
+                return `
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 hover:shadow-lg transition-all cursor-pointer hover:border-slate-300" 
+                         onclick="showListDetails(${list.id})">
+                        <!-- User Info -->
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-slate-200 rounded-full flex items-center justify-center text-lg mr-3">
+                                ${list.userAvatar ? `<img src="${list.userAvatar}" class="w-full h-full rounded-full object-cover">` : '👤'}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-semibold text-slate-800 text-lg truncate">${list.userName}</h4>
+                                <p class="text-sm text-slate-500">
+                                    ${new Date(list.createdAt).toLocaleDateString('ar')}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Description Preview -->
+                        ${list.description ? `
+                            <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+                                <p class="text-slate-700 text-sm leading-relaxed line-clamp-2">${list.description}</p>
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Stats -->
+                        <div class="mb-4 space-y-2">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="flex items-center text-slate-600">
+                                    <span class="ml-1">📺</span>
+                                    ${list.series.length} عمل
+                                </span>
+                                <span class="flex items-center text-slate-600">
+                                    <span class="ml-1">✅</span>
+                                    ${totalWatchedEpisodes} حلقة
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="flex items-center text-slate-600">
+                                    <span class="ml-1 text-lg">${list.likedBy && list.likedBy.includes(currentUser?.id) ? '❤️' : '🤍'}</span>
+                                    ${list.likes} إعجاب
+                                </span>
+                                <span class="text-blue-600 font-medium">اضغط للعرض</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Series Preview Images -->
+                        <div class="grid grid-cols-4 gap-2">
+                            ${list.series.slice(0, 4).map(series => `
+                                <div class="aspect-[3/4] bg-slate-100 rounded-lg overflow-hidden">
+                                    ${series.image ? 
+                                        `<img src="${series.image}" alt="${series.name}" 
+                                              class="w-full h-full object-cover"
+                                              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                         <div class="w-full h-full bg-slate-200 flex items-center justify-center text-lg" style="display:none;">
+                                             ${series.type === 'أنمي' ? '🎌' : '📺'}
+                                         </div>` :
+                                        `<div class="w-full h-full bg-slate-200 flex items-center justify-center text-lg">
+                                             ${series.type === 'أنمي' ? '🎌' : '📺'}
+                                         </div>`
+                                    }
+                                </div>
+                            `).join('')}
+                            ${Array.from({length: Math.max(0, 4 - list.series.length)}, () => `
+                                <div class="aspect-[3/4] bg-slate-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-slate-400 text-sm">فارغ</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        ${list.series.length > 4 ? `
+                            <div class="mt-3 text-center">
+                                <span class="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                                    +${list.series.length - 4} أعمال أخرى
+                                </span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showListDetails(listId) {
+            const list = communityLists.find(l => l.id === listId);
+            if (!list) return;
+            
+            currentViewingList = list;
+            
+            // Update modal header
+            document.getElementById('modalUserName').textContent = list.userName;
+            document.getElementById('modalUserAvatar').innerHTML = list.userAvatar ? 
+                `<img src="${list.userAvatar}" class="w-full h-full rounded-full object-cover">` : '👤';
+            
+            const totalWatchedEpisodes = list.series.reduce((total, series) => 
+                total + (series.watchedEpisodes ? series.watchedEpisodes.length : 0), 0);
+            document.getElementById('modalListStats').textContent = 
+                `${list.series.length} عمل • ${totalWatchedEpisodes} حلقة مشاهدة • ${new Date(list.createdAt).toLocaleDateString('ar')}`;
+            
+            // Update description
+            const descriptionDiv = document.getElementById('modalDescription');
+            if (list.description) {
+                descriptionDiv.querySelector('p').textContent = list.description;
+                descriptionDiv.classList.remove('hidden');
+            } else {
+                descriptionDiv.classList.add('hidden');
+            }
+            
+            // Update like button
+            const likeBtn = document.getElementById('modalLikeBtn');
+            const isLiked = list.likedBy && list.likedBy.includes(currentUser?.id);
+            likeBtn.innerHTML = `
+                <span class="ml-2 text-lg">${isLiked ? '❤️' : '🤍'}</span>
+                <span class="font-medium">${list.likes}</span>
+            `;
+            
+            // Load series
+            const seriesContainer = document.getElementById('modalSeriesList');
+            seriesContainer.innerHTML = list.series.map(series => {
+                const watchedCount = series.watchedEpisodes ? series.watchedEpisodes.length : 0;
+                const percentage = Math.round((watchedCount / series.episodes) * 100);
+                
+                return `
+                    <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                        <div class="aspect-[3/4] bg-slate-200 rounded-lg mb-3 overflow-hidden">
+                            ${series.image ? 
+                                `<img src="${series.image}" alt="${series.name}" 
+                                      class="w-full h-full object-cover"
+                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                 <div class="w-full h-full bg-slate-200 flex items-center justify-center text-2xl" style="display:none;">
+                                     ${series.type === 'أنمي' ? '🎌' : '📺'}
+                                 </div>` :
+                                `<div class="w-full h-full bg-slate-200 flex items-center justify-center text-2xl">
+                                     ${series.type === 'أنمي' ? '🎌' : '📺'}
+                                 </div>`
+                            }
+                        </div>
+                        
+                        <h5 class="font-semibold text-slate-800 text-sm mb-1 truncate" title="${series.name}">${series.name}</h5>
+                        <p class="text-xs text-slate-500 mb-2">${series.type}</p>
+                        
+                        <div class="text-xs text-slate-600 mb-1">${watchedCount}/${series.episodes} حلقة (${percentage}%)</div>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5">
+                            <div class="bg-slate-600 h-1.5 rounded-full transition-all" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Show modal
+            document.getElementById('listDetailsModal').classList.remove('hidden');
+        }
+
+        function closeListDetailsModal() {
+            document.getElementById('listDetailsModal').classList.add('hidden');
+            currentViewingList = null;
+        }
+
+        function likeListFromModal() {
+            if (!currentViewingList || !currentUser) {
+                if (!currentUser) {
+                    alert('يجب تسجيل الدخول للإعجاب بالقوائم');
+                }
+                return;
+            }
+            
+            likeList(currentViewingList.id);
+            // Update modal like button
+            const likeBtn = document.getElementById('modalLikeBtn');
+            const list = communityLists.find(l => l.id === currentViewingList.id);
+            if (list) {
+                const isLiked = list.likedBy && list.likedBy.includes(currentUser.id);
+                likeBtn.innerHTML = `
+                    <span class="ml-2 text-lg">${isLiked ? '❤️' : '🤍'}</span>
+                    <span class="font-medium">${list.likes}</span>
+                `;
+                currentViewingList = list;
+            }
+        }
+
+        function copyListFromModal() {
+            if (!currentViewingList) return;
+            copyList(currentViewingList.id);
+        }
+
+        function likeList(listId) {
+            if (!currentUser) {
+                alert('يجب تسجيل الدخول للإعجاب بالقوائم');
+                return;
+            }
+            
+            const list = communityLists.find(l => l.id === listId);
+            if (!list) return;
+            
+            if (!list.likedBy) list.likedBy = [];
+            
+            const userLikedIndex = list.likedBy.indexOf(currentUser.id);
+            if (userLikedIndex > -1) {
+                list.likedBy.splice(userLikedIndex, 1);
+                list.likes--;
+            } else {
+                list.likedBy.push(currentUser.id);
+                list.likes++;
+            }
+            
+            localStorage.setItem('communityLists', JSON.stringify(communityLists));
+            loadCommunityLists();
+        }
+
+        function copyList(listId) {
+            const list = communityLists.find(l => l.id === listId);
+            if (!list) return;
+            
+            if (confirm(`هل تريد نسخ قائمة ${list.userName}؟ سيتم استبدال قائمتك الحالية.`)) {
+                seriesData = [...list.series];
+                saveToStorage();
+                renderSeriesList();
+                closeModals();
+                alert('تم نسخ القائمة بنجاح!');
+            }
+        }
+
+        function quickShareToCommuity() {
+            if (!currentUser) {
+                alert('يجب تسجيل الدخول أولاً لمشاركة قائمتك الكاملة');
+                showLoginForm();
+                return;
+            }
+            
+            if (seriesData.length === 0) {
+                alert('لا يمكن مشاركة قائمة فارغة');
+                return;
+            }
+            
+            // Check if user already has a shared list
+            const existingListIndex = communityLists.findIndex(list => list.userId === currentUser.id);
+            
+            const sharedList = {
+                id: existingListIndex >= 0 ? communityLists[existingListIndex].id : Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userAvatar: currentUser.avatar,
+                description: existingListIndex >= 0 ? communityLists[existingListIndex].description : 'قائمتي الشخصية - مجموعة من الأعمال المفضلة لدي',
+                series: [...seriesData],
+                likes: existingListIndex >= 0 ? communityLists[existingListIndex].likes : 0,
+                likedBy: existingListIndex >= 0 ? communityLists[existingListIndex].likedBy : [],
+                createdAt: existingListIndex >= 0 ? communityLists[existingListIndex].createdAt : new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (existingListIndex >= 0) {
+                communityLists[existingListIndex] = sharedList;
+                alert(`تم تحديث قائمتك الكاملة في المجتمع! 🎉\n\nتحتوي على ${seriesData.length} عمل يمكن للآخرين رؤيتها والاستفادة منها`);
+            } else {
+                communityLists.unshift(sharedList);
+                alert(`تم مشاركة قائمتك الكاملة مع المجتمع! 🎉\n\nتم مشاركة ${seriesData.length} عمل يمكن للآخرين الآن رؤيتها ونسخها`);
+            }
+            
+            localStorage.setItem('communityLists', JSON.stringify(communityLists));
+        }
+
+        // Account Settings Functions
+        function loadAccountSettings() {
+            if (!currentUser) return;
+            
+            // Load profile data
+            document.getElementById('profileName').value = currentUser.name || '';
+            document.getElementById('profileEmail').value = currentUser.email || '';
+            document.getElementById('profileCreatedAt').value = currentUser.createdAt ? 
+                new Date(currentUser.createdAt).toLocaleDateString('ar') : 'غير محدد';
+            
+            // Load avatar
+            const currentAvatar = document.getElementById('currentAvatar');
+            const defaultAvatar = document.getElementById('defaultAvatar');
+            
+            if (currentUser.avatar) {
+                currentAvatar.src = currentUser.avatar;
+                currentAvatar.classList.remove('hidden');
+                defaultAvatar.classList.add('hidden');
+            } else {
+                currentAvatar.classList.add('hidden');
+                defaultAvatar.classList.remove('hidden');
+            }
+            
+            // Load statistics
+            updateAccountStatistics();
+        }
+
+        function updateAccountStatistics() {
+            const totalSeries = seriesData.length;
+            const watchedEpisodes = seriesData.reduce((total, series) => 
+                total + (series.watchedEpisodes ? series.watchedEpisodes.length : 0), 0);
+            const totalEpisodes = seriesData.reduce((total, series) => total + series.episodes, 0);
+            const completionRate = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
+            
+            document.getElementById('totalSeries').textContent = totalSeries;
+            document.getElementById('watchedEpisodes').textContent = watchedEpisodes;
+            document.getElementById('completionRate').textContent = completionRate + '%';
+        }
+
+        function changeAvatar() {
+            document.getElementById('avatarInput').click();
+        }
+
+        function handleAvatarChange(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newAvatar = e.target.result;
+                    
+                    // Update current user
+                    currentUser.avatar = newAvatar;
+                    
+                    // Update in registered users
+                    const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                    const userIndex = existingUsers.findIndex(u => u.id === currentUser.id);
+                    if (userIndex >= 0) {
+                        existingUsers[userIndex].avatar = newAvatar;
+                        localStorage.setItem('registeredUsers', JSON.stringify(existingUsers));
+                    }
+                    
+                    // Update current user in localStorage
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // Update UI
+                    loadAccountSettings();
+                    updateUserInterface();
+                    
+                    alert('تم تحديث الصورة الشخصية بنجاح!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateProfileName() {
+            const newName = document.getElementById('profileName').value.trim();
+            if (!newName) {
+                alert('يرجى إدخال اسم صحيح');
+                return;
+            }
+            
+            // Update current user
+            currentUser.name = newName;
+            
+            // Update in registered users
+            const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            const userIndex = existingUsers.findIndex(u => u.id === currentUser.id);
+            if (userIndex >= 0) {
+                existingUsers[userIndex].name = newName;
+                localStorage.setItem('registeredUsers', JSON.stringify(existingUsers));
+            }
+            
+            // Update current user in localStorage
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // Update UI
+            updateUserInterface();
+            
+            alert('تم تحديث الاسم بنجاح!');
+        }
+
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من حذف جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                seriesData = [];
+                localStorage.removeItem('mySeriesList');
+                renderSeriesList();
+                updateAccountStatistics();
+                alert('تم حذف جميع البيانات بنجاح');
+            }
+        }
+
+        function deleteAccount() {
+            if (confirm('هل أنت متأكد من حذف الحساب نهائياً؟ سيتم حذف جميع البيانات ولا يمكن استردادها.')) {
+                if (confirm('تأكيد أخير: سيتم حذف الحساب وجميع البيانات نهائياً!')) {
+                    // Remove from registered users
+                    const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                    const updatedUsers = existingUsers.filter(u => u.id !== currentUser.id);
+                    localStorage.setItem('registeredUsers', JSON.stringify(updatedUsers));
+                    
+                    // Clear all data
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('mySeriesList');
+                    
+                    // Reset app state
+                    currentUser = null;
+                    seriesData = [];
+                    
+                    // Go back to home and update UI
+                    goBackToHome();
+                    updateUserInterface();
+                    renderSeriesList();
+                    
+                    alert('تم حذف الحساب بنجاح');
+                }
+            }
+        }
+
+        // Form Handlers
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            login(email, password);
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const avatarFile = document.getElementById('registerAvatar').files[0];
+            
+            if (avatarFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    register(name, email, password, e.target.result);
+                };
+                reader.readAsDataURL(avatarFile);
+            } else {
+                register(name, email, password, null);
+            }
+        });
+
+        document.getElementById('verificationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const code = document.getElementById('verificationCode').value;
+            verifyCode(code);
+        });
 
         function saveToStorage() {
             localStorage.setItem('mySeriesList', JSON.stringify(seriesData));
@@ -235,26 +1466,6 @@
                     series.watchedEpisodes.push(i);
                 }
             }
-            
-            saveToStorage();
-            renderSeriesList();
-        }
-
-        function selectAllEpisodes(seriesIndex) {
-            const series = seriesData[seriesIndex];
-            series.watchedEpisodes = [];
-            
-            for (let i = 1; i <= series.episodes; i++) {
-                series.watchedEpisodes.push(i);
-            }
-            
-            saveToStorage();
-            renderSeriesList();
-        }
-
-        function clearAllEpisodes(seriesIndex) {
-            const series = seriesData[seriesIndex];
-            series.watchedEpisodes = [];
             
             saveToStorage();
             renderSeriesList();
@@ -405,9 +1616,14 @@
                                             ${series.type}
                                         </span>
                                     </div>
-                                    <button type="button" class="text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors p-2 ml-2 flex-shrink-0 rounded-lg text-lg" onclick="deleteSeries(${index})">
-                                        🗑️
-                                    </button>
+                                    <div class="flex items-center gap-1 flex-shrink-0">
+                                        <button type="button" class="text-blue-500 hover:text-blue-700 hover:bg-blue-50 transition-colors p-2 rounded-lg text-sm" onclick="quickShareToCommuity()" title="مشاركة قائمتي الكاملة مع المجتمع">
+                                            📤
+                                        </button>
+                                        <button type="button" class="text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors p-2 rounded-lg text-lg" onclick="deleteSeries(${index})" title="حذف العمل">
+                                            🗑️
+                                        </button>
+                                    </div>
                                 </div>
                                 
                                 <div class="mb-3 sm:mb-4">
@@ -591,8 +1807,20 @@
             window.open(googleUrl, '_blank');
         }
 
+        // Load current user from localStorage if exists
+        if (currentUser) {
+            // Verify user still exists in registered users
+            const existingUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            const userExists = existingUsers.find(u => u.id === currentUser.id);
+            if (!userExists) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+            }
+        }
+
         // Initialize the page
+        updateUserInterface();
         renderSeriesList();
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a2309436db7898',t:'MTc1NzAzODIyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a53ec372637898',t:'MTc1NzA3MDI2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
