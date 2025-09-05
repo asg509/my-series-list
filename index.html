@@ -221,6 +221,122 @@
             }
         }
 
+        // Quick selection functions
+        function selectEpisodeRange(seriesIndex, start, end) {
+            const series = seriesData[seriesIndex];
+            if (!series.watchedEpisodes) {
+                series.watchedEpisodes = [];
+            }
+            
+            const maxEpisode = Math.min(end, series.episodes);
+            
+            for (let i = start; i <= maxEpisode; i++) {
+                if (!series.watchedEpisodes.includes(i)) {
+                    series.watchedEpisodes.push(i);
+                }
+            }
+            
+            saveToStorage();
+            renderSeriesList();
+        }
+
+        function selectAllEpisodes(seriesIndex) {
+            const series = seriesData[seriesIndex];
+            series.watchedEpisodes = [];
+            
+            for (let i = 1; i <= series.episodes; i++) {
+                series.watchedEpisodes.push(i);
+            }
+            
+            saveToStorage();
+            renderSeriesList();
+        }
+
+        function clearAllEpisodes(seriesIndex) {
+            const series = seriesData[seriesIndex];
+            series.watchedEpisodes = [];
+            
+            saveToStorage();
+            renderSeriesList();
+        }
+
+        function selectCustomRange(seriesIndex) {
+            const startInput = document.getElementById(`customStart-${seriesIndex}`);
+            const endInput = document.getElementById(`customEnd-${seriesIndex}`);
+            
+            const start = parseInt(startInput.value);
+            const end = parseInt(endInput.value);
+            
+            if (!start || !end) {
+                alert('يرجى إدخال رقم الحلقة الأولى والأخيرة');
+                return;
+            }
+            
+            if (start > end) {
+                alert('رقم الحلقة الأولى يجب أن يكون أقل من أو يساوي الحلقة الأخيرة');
+                return;
+            }
+            
+            const series = seriesData[seriesIndex];
+            
+            if (start < 1 || end > series.episodes) {
+                alert(`يرجى إدخال أرقام حلقات صحيحة (من 1 إلى ${series.episodes})`);
+                return;
+            }
+            
+            selectEpisodeRange(seriesIndex, start, end);
+            
+            // Clear the inputs after successful selection
+            startInput.value = '';
+            endInput.value = '';
+        }
+
+        function clearCustomRange(seriesIndex) {
+            const startInput = document.getElementById(`customStart-${seriesIndex}`);
+            const endInput = document.getElementById(`customEnd-${seriesIndex}`);
+            
+            const start = parseInt(startInput.value);
+            const end = parseInt(endInput.value);
+            
+            if (!start || !end) {
+                alert('يرجى إدخال رقم الحلقة الأولى والأخيرة');
+                return;
+            }
+            
+            if (start > end) {
+                alert('رقم الحلقة الأولى يجب أن يكون أقل من أو يساوي الحلقة الأخيرة');
+                return;
+            }
+            
+            const series = seriesData[seriesIndex];
+            
+            if (start < 1 || end > series.episodes) {
+                alert(`يرجى إدخال أرقام حلقات صحيحة (من 1 إلى ${series.episodes})`);
+                return;
+            }
+            
+            // Remove episodes from the range
+            if (!series.watchedEpisodes) {
+                series.watchedEpisodes = [];
+            }
+            
+            const maxEpisode = Math.min(end, series.episodes);
+            
+            for (let i = start; i <= maxEpisode; i++) {
+                const episodeIndex = series.watchedEpisodes.indexOf(i);
+                if (episodeIndex > -1) {
+                    series.watchedEpisodes.splice(episodeIndex, 1);
+                }
+            }
+            
+            saveToStorage();
+            renderSeriesList();
+            
+            // Clear the inputs after successful clearing
+            startInput.value = '';
+            endInput.value = '';
+        }
+
         function deleteSeries(index) {
             if (confirm('هل أنت متأكد من حذف هذا العمل؟')) {
                 // Find the card element and add fade out animation
@@ -316,8 +432,29 @@
                                     <button type="button" class="cursor-pointer text-slate-700 font-medium hover:text-slate-800 transition-colors w-full text-right text-sm sm:text-base" onclick="toggleEpisodesList(${index})">
                                         <span id="episodes-toggle-${index}">▼</span> قائمة الحلقات (${series.episodes} حلقة)
                                     </button>
-                                    <div id="episodes-list-${index}" class="episodes-list mt-3 max-h-32 sm:max-h-40 overflow-y-auto custom-scrollbar border border-slate-200 rounded-lg hidden" data-index="${index}">
-                                        ${generateEpisodesList(series.episodes, series.watchedEpisodes || [], index)}
+                                    <div id="episodes-list-${index}" class="episodes-list mt-3 border border-slate-200 rounded-lg hidden" data-index="${index}">
+                                        <!-- Custom Selection -->
+                                        <div class="p-3 bg-slate-50 border-b border-slate-200">
+                                            <div class="text-xs text-slate-600 mb-2 font-medium">تحديد مخصص:</div>
+                                            <div class="flex gap-2 items-center">
+                                                <input type="number" id="customStart-${index}" placeholder="من" min="1" max="${series.episodes}"
+                                                       class="w-16 px-2 py-1 border border-slate-300 rounded text-xs text-center">
+                                                <span class="text-xs text-slate-500">إلى</span>
+                                                <input type="number" id="customEnd-${index}" placeholder="إلى" min="1" max="${series.episodes}"
+                                                       class="w-16 px-2 py-1 border border-slate-300 rounded text-xs text-center">
+                                                <button type="button" onclick="selectCustomRange(${index})" 
+                                                        class="px-3 py-1 bg-orange-100 text-orange-700 rounded text-xs hover:bg-orange-200 transition-colors font-medium">
+                                                    تحديد
+                                                </button>
+                                                <button type="button" onclick="clearCustomRange(${index})" 
+                                                        class="px-3 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200 transition-colors font-medium">
+                                                    مسح
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="max-h-32 sm:max-h-40 overflow-y-auto custom-scrollbar">
+                                            ${generateEpisodesList(series.episodes, series.watchedEpisodes || [], index)}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -457,5 +594,5 @@
         // Initialize the page
         renderSeriesList();
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'979e1eea53e37889',t:'MTc1Njk5NTU1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a2309436db7898',t:'MTc1NzAzODIyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
